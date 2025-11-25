@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { apiRequest } from './api.ts';
+import { apiRequest, setUnauthorizedHandler } from './api.ts';
 import { jwtDecode } from 'jwt-decode';
 
 interface AuthContextType {
@@ -16,11 +16,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
 
+  const logout = () => {
+    setToken(null);
+    setUser(null);
+    localStorage.removeItem('token');
+  };
+
+  // Set up unauthorized handler for apiRequest
+  useEffect(() => {
+    setUnauthorizedHandler(logout);
+  }, []);
+
   useEffect(() => {
     if (token) {
-      const decoded = jwtDecode<{ sub: string }>(token);
-      setUser(decoded.sub!);
-      localStorage.setItem('token', token);
+      try {
+        const decoded = jwtDecode<{ sub: string; exp: number }>(token);
+        
+        // Check if token is expired
+        const currentTime = Date.now() / 1000; // Convert to seconds
+        if (decoded.exp && decoded.exp < currentTime) {
+          // Token is expired, log out
+          logout();
+          return;
+        }
+        
+        setUser(decoded.sub!);
+        localStorage.setItem('token', token);
+      } catch (error) {
+        // Invalid token, log out
+        logout();
+      }
     } else {
       setUser(null);
       localStorage.removeItem('token');
@@ -44,10 +69,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await login(username, password);
   };
 
-  const logout = () => {
-    setToken(null);
-    setUser(null);
-  }
 
   return (
     <AuthContext.Provider value={{ user, token, login, register, logout }}>

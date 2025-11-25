@@ -1,5 +1,12 @@
 const API_URL = '/api';
 
+// Global logout handler - set by AuthContext
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler;
+}
+
 export async function apiRequest(path: string, options: RequestInit = {}, token?: string) {
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
@@ -12,6 +19,11 @@ export async function apiRequest(path: string, options: RequestInit = {}, token?
 
   // Handle error responses
   if (!res.ok) {
+    // If 401 Unauthorized, trigger logout
+    if (res.status === 401 && onUnauthorized) {
+      onUnauthorized();
+    }
+    
     let message = res.statusText;
     if (text.length > 0) {
       try {
