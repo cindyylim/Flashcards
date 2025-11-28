@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from './AuthContext.tsx';
+import { useAuth } from './AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const RegisterPage: React.FC = () => {
@@ -16,7 +16,7 @@ const RegisterPage: React.FC = () => {
       await register(username, password);
       navigate('/decks');
     } catch (err: any) {
-        setError(err.message || 'Registration failed');
+      setError(err.message || 'Registration failed');
     }
   };
 

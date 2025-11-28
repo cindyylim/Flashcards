@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { apiRequest } from './api.ts';
-import { useAuth } from './AuthContext.tsx';
+import { apiRequest } from './api';
+import { useAuth } from './AuthContext';
 
 interface Flashcard {
   id: number;
@@ -43,18 +43,18 @@ const ReviewPage: React.FC = () => {
     const fc = flashcards[current];
     try {
       const updatedFlashcard = await apiRequest(`/progress/review/${fc.id}?correct=${correct}`, { method: 'PATCH' }, token!);
-      
+
       // Update the local flashcards array with the updated flashcard data
       // Don't re-sort during the session to keep current index valid
-      setFlashcards(prev => prev.map(card => 
-        card.id === fc.id 
+      setFlashcards(prev => prev.map(card =>
+        card.id === fc.id
           ? { ...card, box: updatedFlashcard.box, timesReviewed: updatedFlashcard.timesReviewed, timesCorrect: updatedFlashcard.timesCorrect }
           : card
       ));
-      
+
       if (correct) setCorrectCount(c => c + 1);
       else setIncorrectCount(c => c + 1);
-      
+
       if (current + 1 < flashcards.length) {
         setCurrent(current + 1);
         setShowAnswer(false);
@@ -137,8 +137,8 @@ const ReviewPage: React.FC = () => {
 
         <div className="review-controls">
           {!showAnswer ? (
-            <button 
-              onClick={() => setShowAnswer(true)} 
+            <button
+              onClick={() => setShowAnswer(true)}
               className="btn"
               style={{ fontSize: '18px', padding: '16px 32px' }}
             >
@@ -146,15 +146,15 @@ const ReviewPage: React.FC = () => {
             </button>
           ) : (
             <>
-              <button 
-                onClick={() => handleReview(false)} 
+              <button
+                onClick={() => handleReview(false)}
                 className="btn btn-danger"
                 style={{ fontSize: '18px', padding: '16px 32px' }}
               >
                 Incorrect
               </button>
-              <button 
-                onClick={() => handleReview(true)} 
+              <button
+                onClick={() => handleReview(true)}
                 className="btn"
                 style={{ fontSize: '18px', padding: '16px 32px' }}
               >

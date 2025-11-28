@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { apiRequest } from './api.ts';
-import { useAuth } from './AuthContext.tsx';
+import { apiRequest } from './api';
+import { useAuth } from './AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 interface Deck {

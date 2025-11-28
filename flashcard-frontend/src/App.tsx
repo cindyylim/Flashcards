@@ -1,14 +1,14 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
 import './App.css';
-import { AuthProvider } from './AuthContext.tsx';
-import LoginPage from './LoginPage.tsx';
-import RegisterPage from './RegisterPage.tsx';
-import DecksPage from './DecksPage.tsx';
-import FlashcardsPage from './FlashcardsPage.tsx';
-import ReviewPage from './ReviewPage.tsx';
-import ImportExportPage from './ImportExportPage.tsx';
-import ProtectedRoute from './ProtectedRoute.tsx';
+import { AuthProvider } from './AuthContext';
+import LoginPage from './LoginPage';
+import RegisterPage from './RegisterPage';
+import DecksPage from './DecksPage';
+import FlashcardsPage from './FlashcardsPage';
+import ReviewPage from './ReviewPage';
+import ImportExportPage from './ImportExportPage';
+import ProtectedRoute from './ProtectedRoute';
 
 function App() {
   return (

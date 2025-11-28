@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { apiRequest, setUnauthorizedHandler } from './api.ts';
+import { apiRequest, setUnauthorizedHandler } from './api';
 import { jwtDecode } from 'jwt-decode';
 
 interface AuthContextType {
@@ -31,7 +31,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (token) {
       try {
         const decoded = jwtDecode<{ sub: string; exp: number }>(token);
-        
+
         // Check if token is expired
         const currentTime = Date.now() / 1000; // Convert to seconds
         if (decoded.exp && decoded.exp < currentTime) {
@@ -39,7 +39,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           logout();
           return;
         }
-        
+
         setUser(decoded.sub!);
         localStorage.setItem('token', token);
       } catch (error) {

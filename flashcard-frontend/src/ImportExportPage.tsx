@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Papa from 'papaparse';
-import { apiRequest } from './api.ts';
-import { useAuth } from './AuthContext.tsx';
+import { apiRequest } from './api';
+import { useAuth } from './AuthContext';
 
 interface FlashcardRow {
   id: number;
@@ -33,8 +33,8 @@ const ImportExportPage: React.FC = () => {
     Papa.parse(selectedFile, {
       header: true,
       skipEmptyLines: true,
-      transformHeader: h => h.trim().toLowerCase(),
-      complete: (results) => {
+      transformHeader: (h: string) => h.trim().toLowerCase(),
+      complete: (results: any) => {
         const data = results.data as any[];
         const previewRows: FlashcardRow[] = data
           .filter(row => Object.values(row).some(v => v && v.toString().trim() !== '')) // skip empty rows
@@ -47,9 +47,9 @@ const ImportExportPage: React.FC = () => {
         setCsvPreview(previewRows);
         setNextRowId(previewRows.length + 1);
       },
-      error: (err) => setError(err.message),
+      error: (err: any) => setError(err.message),
     });
-  }    
+  }
 
   // Clear messages whenever fields change
   const clearMessages = () => {
@@ -179,20 +179,20 @@ const ImportExportPage: React.FC = () => {
           </div>
         )}
       </div>
-    {/* Export */}
-    <div className="card" style={{ marginTop: 20 }}>
-    <h2>Export Deck</h2>
-    <input
-      type="text" className="input" placeholder="Deck Name to export"
-      value={deckNameExport} onChange={e => setDeckNameExport(e.target.value)}
-    />
-    <button className="btn" onClick={handleExport}>Export Deck</button>
-  </div>
+      {/* Export */}
+      <div className="card" style={{ marginTop: 20 }}>
+        <h2>Export Deck</h2>
+        <input
+          type="text" className="input" placeholder="Deck Name to export"
+          value={deckNameExport} onChange={e => setDeckNameExport(e.target.value)}
+        />
+        <button className="btn" onClick={handleExport}>Export Deck</button>
+      </div>
 
-  {error && <div className="message error">{error}</div>}
-  {success && <div className="message success">{success}</div>}
-</div>
-    
+      {error && <div className="message error">{error}</div>}
+      {success && <div className="message success">{success}</div>}
+    </div>
+
   );
 
 };

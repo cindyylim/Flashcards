@@ -1,7 +1,8 @@
+
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { apiRequest } from './api.ts';
-import { useAuth } from './AuthContext.tsx';
+import { apiRequest } from './api';
+import { useAuth } from './AuthContext';
 
 interface Flashcard {
   id: number;
@@ -31,7 +32,7 @@ const FlashcardsPage: React.FC = () => {
     setError('');
 
     try {
-      const data = await apiRequest(`/flashcards/deck/${deckId}`, {}, token);
+      const data = await apiRequest(`/ flashcards / deck / ${deckId} `, {}, token);
 
       if (!Array.isArray(data)) {
         setError('Failed to load flashcards.');
@@ -57,7 +58,7 @@ const FlashcardsPage: React.FC = () => {
 
     try {
       await apiRequest(
-        `/flashcards/deck/${deckId}`,
+        `/ flashcards / deck / ${deckId} `,
         {
           method: 'POST',
           body: JSON.stringify({ question, answer }),
@@ -77,7 +78,7 @@ const FlashcardsPage: React.FC = () => {
   const handleDelete = async (id: number) => {
     setError('');
     try {
-      await apiRequest(`/flashcards/${id}`, { method: 'DELETE' }, token!);
+      await apiRequest(`/ flashcards / ${id} `, { method: 'DELETE' }, token!);
       fetchFlashcards();
     } catch (err: any) {
       setError(err.message);
@@ -98,7 +99,7 @@ const FlashcardsPage: React.FC = () => {
 
     try {
       await apiRequest(
-        `/flashcards/${editingId}`,
+        `/ flashcards / ${editingId} `,
         {
           method: 'PUT',
           body: JSON.stringify({ question: editingQ, answer: editingA }),
