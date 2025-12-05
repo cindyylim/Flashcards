@@ -7,14 +7,17 @@ export function setUnauthorizedHandler(handler: () => void) {
   onUnauthorized = handler;
 }
 
-export async function apiRequest(path: string, options: RequestInit = {}, token?: string) {
+export async function apiRequest(path: string, options: RequestInit = {}) {
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
 
-  const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers,
+    credentials: 'include' // Send cookies with request
+  });
   const text = await res.text();
 
   // Handle error responses
@@ -23,7 +26,7 @@ export async function apiRequest(path: string, options: RequestInit = {}, token?
     if (res.status === 401 && onUnauthorized) {
       onUnauthorized();
     }
-    
+
     let message = res.statusText;
     if (text.length > 0) {
       try {

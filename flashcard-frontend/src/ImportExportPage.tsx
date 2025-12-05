@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Papa from 'papaparse';
 import { apiRequest } from './api';
-import { useAuth } from './AuthContext';
 
 interface FlashcardRow {
   id: number;
@@ -11,7 +10,6 @@ interface FlashcardRow {
 }
 
 const ImportExportPage: React.FC = () => {
-  const { token } = useAuth();
   const [deckName, setDeckName] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [csvPreview, setCsvPreview] = useState<FlashcardRow[]>([]);
@@ -70,7 +68,6 @@ const ImportExportPage: React.FC = () => {
     try {
       const res = await fetch('/api/csv/import', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
       if (!res.ok) throw new Error((await res.json()).message || res.statusText);
@@ -91,8 +88,8 @@ const ImportExportPage: React.FC = () => {
     e.preventDefault();
     clearMessages();
     try {
-      const deckId = await apiRequest(`/decks/id-from-name?name=${encodeURIComponent(deckNameExport)}`, {}, token!);
-      const res = await fetch(`/api/csv/export/${deckId}`, { headers: { Authorization: `Bearer ${token}` } });
+      const deckId = await apiRequest(`/decks/id-from-name?name=${encodeURIComponent(deckNameExport)}`);
+      const res = await fetch(`/api/csv/export/${deckId}`);
       if (!res.ok) throw new Error(await res.text() || res.statusText);
 
       const blob = await res.blob();

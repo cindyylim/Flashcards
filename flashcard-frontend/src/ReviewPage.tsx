@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiRequest } from './api';
-import { useAuth } from './AuthContext';
 
 interface Flashcard {
   id: number;
@@ -14,7 +13,6 @@ interface Flashcard {
 
 const ReviewPage: React.FC = () => {
   const { deckId } = useParams<{ deckId: string }>();
-  const { token } = useAuth();
   const navigate = useNavigate();
   const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
   const [current, setCurrent] = useState<number>(0);
@@ -26,7 +24,7 @@ const ReviewPage: React.FC = () => {
 
   const fetchFlashcards = async () => {
     try {
-      const data = await apiRequest(`/flashcards/deck/${deckId}`, {}, token!);
+      const data = await apiRequest(`/flashcards/deck/${deckId}`);
       setFlashcards(data.sort((a: Flashcard, b: Flashcard) => a.box - b.box));
       setCurrent(0);
       setDone(false);
@@ -37,12 +35,12 @@ const ReviewPage: React.FC = () => {
     }
   };
 
-  useEffect(() => { fetchFlashcards(); }, [deckId, token]);
+  useEffect(() => { fetchFlashcards(); }, [deckId]);
 
   const handleReview = async (correct: boolean) => {
     const fc = flashcards[current];
     try {
-      const updatedFlashcard = await apiRequest(`/progress/review/${fc.id}?correct=${correct}`, { method: 'PATCH' }, token!);
+      const updatedFlashcard = await apiRequest(`/progress/review/${fc.id}?correct=${correct}`, { method: 'PATCH' });
 
       // Update the local flashcards array with the updated flashcard data
       // Don't re-sort during the session to keep current index valid

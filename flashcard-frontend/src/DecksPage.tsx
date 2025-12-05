@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest } from './api';
-import { useAuth } from './AuthContext';
+import { useAuthStore } from './useAuthStore';
 import { useNavigate } from 'react-router-dom';
 
 interface Deck {
@@ -9,7 +9,7 @@ interface Deck {
 }
 
 const DecksPage: React.FC = () => {
-  const { token, logout } = useAuth();
+  const logout = useAuthStore(state => state.logout);
   const navigate = useNavigate();
 
   const [decks, setDecks] = useState<Deck[]>([]);
@@ -21,12 +21,11 @@ const DecksPage: React.FC = () => {
   const [editingName, setEditingName] = useState('');
 
   const fetchDecks = async () => {
-    if (!token) return;
     setLoading(true);
     setError('');
 
     try {
-      const data = await apiRequest('/decks', {}, token);
+      const data = await apiRequest('/decks');
       setDecks(data);
     } catch (err: any) {
       setError(err.message);
@@ -37,7 +36,7 @@ const DecksPage: React.FC = () => {
 
   useEffect(() => {
     fetchDecks();
-  }, [token]);
+  }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,8 +45,7 @@ const DecksPage: React.FC = () => {
     try {
       await apiRequest(
         '/decks',
-        { method: 'POST', body: JSON.stringify({ name: newDeck }) },
-        token!
+        { method: 'POST', body: JSON.stringify({ name: newDeck }) }
       );
       setNewDeck('');
       fetchDecks();
@@ -59,7 +57,7 @@ const DecksPage: React.FC = () => {
   const handleDelete = async (id: number) => {
     setError('');
     try {
-      await apiRequest(`/decks/${id}`, { method: 'DELETE' }, token!);
+      await apiRequest(`/decks/${id}`, { method: 'DELETE' });
       fetchDecks();
     } catch (err: any) {
       setError(err.message);
@@ -75,8 +73,7 @@ const DecksPage: React.FC = () => {
     try {
       await apiRequest(
         `/decks/${editingId}`,
-        { method: 'PUT', body: JSON.stringify({ name: editingName }) },
-        token!
+        { method: 'PUT', body: JSON.stringify({ name: editingName }) }
       );
       setEditingId(null);
       setEditingName('');

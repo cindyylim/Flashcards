@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { useAuth } from './AuthContext';
+import { useAuthStore } from './useAuthStore';
 import { useNavigate } from 'react-router-dom';
 
 const RegisterPage: React.FC = () => {
-  const { register } = useAuth();
+  const register = useAuthStore(state => state.register);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
